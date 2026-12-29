@@ -3,246 +3,109 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>P2P Mesh Room – Trystero</title>
+  <title>P2P Mesh (Fester Raum)</title>
   <style>
     :root {
       --bg: #0d1117;
-      --bg-panel: #161b22;
-      --bg-elevated: #21262d;
+      --panel: #161b22;
+      --elevated: #21262d;
       --border: #30363d;
       --text: #e6edf3;
-      --text-muted: #8b949e;
+      --muted: #8b949e;
       --accent: #58a6ff;
-      --accent-hover: #79c0ff;
-      --success: #3fb950;
-      --warning: #d29922;
-      --danger: #f85149;
-      --msg-self: #1f6feb;
-      --msg-peer: #21262d;
+      --ok: #3fb950;
+      --warn: #d29922;
+      --err: #f85149;
+      --self: #1f6feb;
       --radius: 10px;
-      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: var(--font);
-      background-color: var(--bg);
+      background: var(--bg);
       color: var(--text);
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
     }
 
-    /* Header */
     header {
-      background-color: var(--bg-panel);
+      background: var(--panel);
       border-bottom: 1px solid var(--border);
-      padding: 0.9rem 1.25rem;
+      padding: 0.85rem 1.1rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
+      gap: 0.75rem;
       flex-wrap: wrap;
     }
 
-    .brand {
+    .header-left {
       display: flex;
       align-items: center;
-      gap: 0.6rem;
-      font-weight: 600;
-      font-size: 1.05rem;
+      gap: 0.7rem;
+      flex-wrap: wrap;
     }
 
-    .status-badge {
+    .badge {
       display: inline-flex;
       align-items: center;
       gap: 0.45rem;
       font-size: 0.85rem;
       padding: 0.3rem 0.7rem;
       border-radius: 999px;
-      background-color: var(--bg-elevated);
+      background: var(--elevated);
       border: 1px solid var(--border);
-      color: var(--text-muted);
+      color: var(--muted);
     }
 
-    .status-dot {
+    .dot {
       width: 8px;
       height: 8px;
       border-radius: 50%;
-      background-color: var(--text-muted);
+      background: var(--muted);
     }
 
-    .status-badge.connected {
-      color: var(--success);
-      border-color: rgba(63, 185, 80, 0.4);
-    }
-    .status-badge.connected .status-dot {
-      background-color: var(--success);
-      box-shadow: 0 0 8px var(--success);
-    }
-
-    .status-badge.connecting {
-      color: var(--warning);
-      border-color: rgba(210, 153, 34, 0.4);
-    }
-    .status-badge.connecting .status-dot {
-      background-color: var(--warning);
-    }
-
-    .status-badge.error {
-      color: var(--danger);
-      border-color: rgba(248, 81, 73, 0.4);
-    }
-    .status-badge.error .status-dot {
-      background-color: var(--danger);
-    }
-
-    /* Main Container */
-    main {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      max-width: 1100px;
-      width: 100%;
-      margin: 0 auto;
-      padding: 1.25rem;
-      gap: 1rem;
-    }
-
-    /* Join Screen */
-    #join-view {
-      margin: auto;
-      width: 100%;
-      max-width: 420px;
-      background-color: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.75rem;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-    }
-
-    #join-view h1 {
-      font-size: 1.35rem;
-      margin-bottom: 0.4rem;
-    }
-
-    #join-view p {
-      font-size: 0.9rem;
-      color: var(--text-muted);
-      margin-bottom: 1.25rem;
-      line-height: 1.45;
-    }
-
-    .form-group {
-      margin-bottom: 1rem;
-    }
-
-    label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 500;
-      margin-bottom: 0.4rem;
-      color: var(--text);
-    }
-
-    input[type="text"] {
-      width: 100%;
-      padding: 0.65rem 0.8rem;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background-color: var(--bg);
-      color: var(--text);
-      font-size: 0.95rem;
-      outline: none;
-      transition: border-color 0.15s;
-    }
-
-    input[type="text"]:focus {
-      border-color: var(--accent);
-    }
+    .badge.ok { color: var(--ok); border-color: rgba(63, 185, 80, 0.4); }
+    .badge.ok .dot { background: var(--ok); box-shadow: 0 0 8px var(--ok); }
+    .badge.warn { color: var(--warn); border-color: rgba(210, 153, 34, 0.4); }
+    .badge.warn .dot { background: var(--warn); }
+    .badge.err { color: var(--err); border-color: rgba(248, 81, 73, 0.4); }
+    .badge.err .dot { background: var(--err); }
 
     button {
       cursor: pointer;
-      font-family: inherit;
-      font-size: 0.95rem;
+      font: inherit;
       font-weight: 600;
       border: none;
       border-radius: 8px;
-      padding: 0.65rem 1rem;
-      transition: background-color 0.15s, opacity 0.15s;
+      padding: 0.55rem 0.9rem;
     }
 
-    button:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      width: 100%;
-      background-color: var(--accent);
-      color: #0d1117;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background-color: var(--accent-hover);
-    }
-
-    .btn-secondary {
-      background-color: var(--bg-elevated);
+    .btn-accent { background: var(--accent); color: #0d1117; }
+    .btn-sec {
+      background: var(--elevated);
       color: var(--text);
       border: 1px solid var(--border);
     }
 
-    .btn-secondary:hover:not(:disabled) {
-      background-color: #2d333b;
-    }
-
-    .btn-danger {
-      background-color: rgba(248, 81, 73, 0.15);
-      color: var(--danger);
-      border: 1px solid rgba(248, 81, 73, 0.4);
-      padding: 0.4rem 0.75rem;
-      font-size: 0.85rem;
-    }
-
-    .btn-danger:hover:not(:disabled) {
-      background-color: rgba(248, 81, 73, 0.28);
-    }
-
-    .error-box {
-      margin-top: 0.9rem;
-      padding: 0.65rem 0.8rem;
-      border-radius: 8px;
-      background-color: rgba(248, 81, 73, 0.12);
-      border: 1px solid rgba(248, 81, 73, 0.35);
-      color: var(--danger);
-      font-size: 0.85rem;
-      display: none;
-    }
-
-    /* Room View */
-    #room-view {
-      display: none;
+    main {
       flex: 1;
-      gap: 1rem;
-      min-height: 0;
-    }
-
-    .room-layout {
+      max-width: 1050px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 1rem;
       display: grid;
-      grid-template-columns: 280px 1fr;
+      grid-template-columns: 260px 1fr;
       gap: 1rem;
-      flex: 1;
-      min-height: calc(100dvh - 110px);
+      min-height: calc(100dvh - 70px);
     }
 
     .panel {
-      background-color: var(--bg-panel);
+      background: var(--panel);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       display: flex;
@@ -250,601 +113,332 @@
       overflow: hidden;
     }
 
-    .panel-header {
-      padding: 0.8rem 1rem;
+    .panel-head {
+      padding: 0.75rem 1rem;
       border-bottom: 1px solid var(--border);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
       font-size: 0.9rem;
       font-weight: 600;
-      background-color: rgba(255, 255, 255, 0.02);
-    }
-
-    /* Sidebar / Peers */
-    .peer-list {
-      list-style: none;
-      padding: 0.6rem;
-      overflow-y: auto;
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 0.45rem;
-    }
-
-    .peer-item {
-      padding: 0.55rem 0.7rem;
-      border-radius: 8px;
-      background-color: var(--bg);
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 0.15rem;
-    }
-
-    .peer-item .peer-name {
-      font-size: 0.9rem;
-      font-weight: 500;
-      display: flex;
-      align-items: center;
-      gap: 0.45rem;
-    }
-
-    .peer-item .peer-name::before {
-      content: "";
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background-color: var(--success);
-      flex-shrink: 0;
-    }
-
-    .peer-item.self .peer-name::before {
-      background-color: var(--accent);
-    }
-
-    .peer-item .peer-id {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      word-break: break-all;
-    }
-
-    .room-meta {
-      padding: 0.75rem 1rem;
-      border-top: 1px solid var(--border);
-      font-size: 0.8rem;
-      color: var(--text-muted);
       display: flex;
       justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
     }
 
-    /* Chat Area */
-    .chat-messages {
+    .peers {
+      list-style: none;
+      padding: 0.6rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      overflow-y: auto;
+    }
+
+    .peer {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.7rem;
+      font-size: 0.85rem;
+    }
+
+    .peer-id {
+      color: var(--muted);
+      font-size: 0.72rem;
+      font-family: ui-monospace, monospace;
+      word-break: break-all;
+      margin-top: 0.15rem;
+    }
+
+    .messages {
       flex: 1;
       padding: 1rem;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
-      gap: 0.65rem;
+      gap: 0.6rem;
     }
 
     .msg {
-      max-width: 80%;
-      padding: 0.6rem 0.85rem;
+      max-width: 82%;
+      padding: 0.6rem 0.8rem;
       border-radius: 12px;
-      line-height: 1.4;
-      font-size: 0.93rem;
-      word-wrap: break-word;
+      font-size: 0.92rem;
+      line-height: 1.38;
+      word-break: break-word;
     }
 
-    .msg.self {
-      align-self: flex-end;
-      background-color: var(--msg-self);
-      color: #fff;
-      border-bottom-right-radius: 4px;
-    }
-
-    .msg.peer {
-      align-self: flex-start;
-      background-color: var(--msg-peer);
-      border: 1px solid var(--border);
-      border-bottom-left-radius: 4px;
-    }
-
-    .msg.system {
+    .msg.self { align-self: flex-end; background: var(--self); color: #fff; }
+    .msg.peer { align-self: flex-start; background: var(--elevated); border: 1px solid var(--border); }
+    .msg.sys {
       align-self: center;
-      max-width: 95%;
-      background-color: transparent;
-      color: var(--text-muted);
+      max-width: 96%;
+      background: transparent;
+      color: var(--muted);
       font-size: 0.8rem;
-      padding: 0.25rem 0.6rem;
-      text-align: center;
+      padding: 0.2rem 0.5rem;
     }
-
-    .msg-meta {
-      font-size: 0.72rem;
-      opacity: 0.8;
-      margin-bottom: 0.25rem;
-      display: flex;
-      justify-content: space-between;
-      gap: 0.8rem;
-    }
-
-    .msg-file {
-      margin-top: 0.35rem;
-    }
-
-    .msg-file img {
-      max-width: 260px;
-      max-height: 220px;
-      border-radius: 8px;
-      display: block;
-      margin-bottom: 0.35rem;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-    }
-
-    .file-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.35rem;
-      color: #fff;
-      background-color: rgba(0, 0, 0, 0.25);
-      padding: 0.3rem 0.6rem;
-      border-radius: 6px;
-      text-decoration: none;
+    .msg.err {
+      align-self: center;
+      max-width: 96%;
+      background: rgba(248, 81, 73, 0.12);
+      border: 1px solid rgba(248, 81, 73, 0.35);
+      color: var(--err);
       font-size: 0.82rem;
     }
 
-    .msg.peer .file-link {
-      color: var(--accent);
-      background-color: var(--bg);
-      border: 1px solid var(--border);
-    }
+    .msg-meta { font-size: 0.72rem; opacity: 0.8; margin-bottom: 0.2rem; }
+    .msg img { max-width: 240px; max-height: 200px; border-radius: 8px; display: block; margin-top: 0.35rem; }
+    .msg a { color: #fff; font-size: 0.82rem; display: inline-block; margin-top: 0.3rem; }
+    .msg.peer a { color: var(--accent); }
 
-    .file-link:hover {
-      text-decoration: underline;
-    }
-
-    /* Input Bar */
-    .chat-input-bar {
-      padding: 0.75rem;
+    .input-bar {
+      padding: 0.7rem;
       border-top: 1px solid var(--border);
       display: flex;
       gap: 0.5rem;
-      align-items: center;
-      background-color: var(--bg-panel);
     }
 
-    .chat-input-bar input[type="text"] {
+    .input-bar input[type="text"] {
       flex: 1;
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
     }
 
-    #file-input {
-      display: none;
-    }
+    #file-input { display: none; }
 
-    .icon-btn {
-      padding: 0.65rem 0.8rem;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1rem;
-    }
-
-    /* Mobile Responsive */
     @media (max-width: 768px) {
       main {
-        padding: 0.75rem;
-      }
-
-      .room-layout {
         grid-template-columns: 1fr;
         grid-template-rows: auto 1fr;
-        min-height: calc(100dvh - 95px);
+        min-height: calc(100dvh - 105px);
       }
-
-      .sidebar-panel {
-        max-height: 185px;
-      }
-
-      .msg {
-        max-width: 90%;
-      }
+      .peers { max-height: 145px; }
     }
   </style>
 </head>
 <body>
   <header>
-    <div class="brand">
-      <span>🌐 P2P Mesh Room</span>
+    <div class="header-left">
+      <strong>🌐 P2P Mesh</strong>
+      <div id="status-badge" class="badge warn">
+        <span class="dot"></span>
+        <span id="status-text">Verbinde...</span>
+      </div>
     </div>
-    <div id="status-badge" class="status-badge">
-      <span class="status-dot"></span>
-      <span id="status-text">Nicht verbunden</span>
-    </div>
+    <button type="button" id="reconnect-btn" class="btn-sec">Neu verbinden</button>
   </header>
 
   <main>
-    <!-- Login / Raum-Auswahl -->
-    <section id="join-view">
-      <h1>Raum beitreten</h1>
-      <p>Verbindet 3 oder mehr Geräte direkt Peer-to-Peer (WebRTC Mesh) im Browser – ganz ohne eigenen Server.</p>
-      <form id="join-form">
-        <div class="form-group">
-          <label for="room-input">Raum-Name</label>
-          <input type="text" id="room-input" placeholder="z. B. test-raum-42" required autocomplete="off" />
-        </div>
-        <div class="form-group">
-          <label for="nick-input">Dein Nickname</label>
-          <input type="text" id="nick-input" placeholder="z. B. Magnus" required autocomplete="off" />
-        </div>
-        <button type="submit" id="join-btn" class="btn-primary">Beitreten</button>
-        <div id="join-error" class="error-box"></div>
-      </form>
-    </section>
+    <aside class="panel">
+      <div class="panel-head">
+        <span>Geräte im Raum</span>
+        <span id="peer-count">1</span>
+      </div>
+      <ul id="peer-list" class="peers"></ul>
+    </aside>
 
-    <!-- Aktiver P2P-Raum -->
-    <section id="room-view">
-      <div class="room-layout">
-        <!-- Verbundene Peers -->
-        <aside class="panel sidebar-panel">
-          <div class="panel-header">
-            <span>Peers im Raum</span>
-            <span id="peer-count">1</span>
-          </div>
-          <ul id="peer-list" class="peer-list"></ul>
-          <div class="room-meta">
-            <span id="active-room-label">Raum: -</span>
-            <button type="button" id="leave-btn" class="btn-danger">Verlassen</button>
-          </div>
-        </aside>
-
-        <!-- Chat & Dateiaustausch -->
-        <section class="panel">
-          <div class="panel-header">
-            <span>Echtzeit-Chat &amp; Datenaustausch (DataChannel)</span>
-          </div>
-          <div id="chat-messages" class="chat-messages"></div>
-          <form id="chat-form" class="chat-input-bar">
-            <input type="file" id="file-input" />
-            <button type="button" id="file-btn" class="btn-secondary icon-btn" title="Datei oder Bild senden">📎</button>
-            <input type="text" id="msg-input" placeholder="Nachricht schreiben..." autocomplete="off" />
-            <button type="submit" class="btn-primary" style="width: auto;">Senden</button>
-          </form>
-        </section>
+    <section class="panel">
+      <div class="panel-head">
+        <span>Fester Raum: global-mesh-room</span>
+      </div>
+      <div id="messages" class="messages"></div>
+      <div class="input-bar">
+        <input type="file" id="file-input" />
+        <button type="button" id="file-btn" class="btn-sec" title="Datei/Bild senden">📎</button>
+        <input type="text" id="msg-input" placeholder="Nachricht an alle Geräte..." autocomplete="off" />
+        <button type="button" id="send-btn" class="btn-accent">Senden</button>
       </div>
     </section>
   </main>
 
   <script type="module">
-    // Trystero (MQTT-Strategie) direkt als ES-Module via CDN laden.
-    // Über öffentliche WSS-MQTT-Broker finden sich Peers ohne eigenen Signaling-Server
-    // und bauen automatisch ein direktes WebRTC-Mesh (jeder mit jedem) auf.
+    // Fester Raum ohne Formular -> kein Reload-Bug beim Verbinden.
+    // Trystero MQTT baut automatisch ein WebRTC-Mesh (jeder mit jedem) auf.
     import { joinRoom, selfId } from 'https://esm.sh/trystero/mqtt';
 
-    // DOM-Referenzen
+    const APP_ID = 'freefryyt-test2peertopeer-v1';
+    const ROOM_NAME = 'global-mesh-room';
+
     const statusBadge = document.getElementById('status-badge');
     const statusText = document.getElementById('status-text');
-    const joinView = document.getElementById('join-view');
-    const roomView = document.getElementById('room-view');
-    const joinForm = document.getElementById('join-form');
-    const roomInput = document.getElementById('room-input');
-    const nickInput = document.getElementById('nick-input');
-    const joinBtn = document.getElementById('join-btn');
-    const joinError = document.getElementById('join-error');
-    const leaveBtn = document.getElementById('leave-btn');
-    const activeRoomLabel = document.getElementById('active-room-label');
-    const peerListEl = document.getElementById('peer-list');
-    const peerCountEl = document.getElementById('peer-count');
-    const chatMessages = document.getElementById('chat-messages');
-    const chatForm = document.getElementById('chat-form');
+    const reconnectBtn = document.getElementById('reconnect-btn');
+    const peerList = document.getElementById('peer-list');
+    const peerCount = document.getElementById('peer-count');
+    const messagesEl = document.getElementById('messages');
     const msgInput = document.getElementById('msg-input');
+    const sendBtn = document.getElementById('send-btn');
     const fileInput = document.getElementById('file-input');
     const fileBtn = document.getElementById('file-btn');
 
-    // Lokaler Zustand
     let room = null;
-    let myNickname = '';
-    const connectedPeers = new Map(); // peerId -> nickname
     let sendChat = null;
-    let sendProfile = null;
     let sendFile = null;
+    const peers = new Set();
 
-    // Hilfsfunktion: Status-Badge oben rechts aktualisieren
-    function setStatus(state, text) {
-      statusBadge.className = 'status-badge' + (state ? ` ${state}` : '');
+    function setStatus(type, text) {
+      statusBadge.className = `badge ${type}`;
       statusText.textContent = text;
     }
 
-    function showJoinError(message) {
-      joinError.textContent = message;
-      joinError.style.display = 'block';
-    }
-
-    function clearJoinError() {
-      joinError.style.display = 'none';
-      joinError.textContent = '';
-    }
-
-    function formatTime() {
-      return new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' });
-    }
-
-    // Peer-Liste in der Sidebar neu rendern
-    function renderPeers() {
-      peerListEl.innerHTML = '';
-
-      // Eigenes Gerät immer zuerst anzeigen
-      const selfLi = document.createElement('li');
-      selfLi.className = 'peer-item self';
-      selfLi.innerHTML = `
-        <span class="peer-name"></span>
-        <span class="peer-id"></span>
-      `;
-      selfLi.querySelector('.peer-name').textContent = `${myNickname} (Du)`;
-      selfLi.querySelector('.peer-id').textContent = `ID: ${selfId}`;
-      peerListEl.appendChild(selfLi);
-
-      // Alle verbundenen Peers anzeigen
-      for (const [id, name] of connectedPeers.entries()) {
-        const li = document.createElement('li');
-        li.className = 'peer-item';
-        li.innerHTML = `
-          <span class="peer-name"></span>
-          <span class="peer-id"></span>
-        `;
-        li.querySelector('.peer-name').textContent = name || `Peer ${id.slice(0, 6)}`;
-        li.querySelector('.peer-id').textContent = `ID: ${id}`;
-        peerListEl.appendChild(li);
+    function addLog(kind, title, text = '') {
+      const div = document.createElement('div');
+      div.className = `msg ${kind}`;
+      if (kind === 'sys' || kind === 'err') {
+        div.textContent = title;
+      } else {
+        const meta = document.createElement('div');
+        meta.className = 'msg-meta';
+        meta.textContent = `${title} • ${new Date().toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' })}`;
+        const body = document.createElement('div');
+        body.textContent = text;
+        div.append(meta, body);
       }
-
-      const total = 1 + connectedPeers.size;
-      peerCountEl.textContent = String(total);
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
-    // Systemmeldung im Chat anzeigen
-    function addSystemMessage(text) {
-      const div = document.createElement('div');
-      div.className = 'msg system';
-      div.textContent = `${formatTime()} • ${text}`;
-      chatMessages.appendChild(div);
-      chatMessages.scrollTop = chatMessages.scrollHeight;
-    }
-
-    // Textnachricht im Chat anzeigen
-    function addChatMessage(senderName, text, isSelf = false) {
-      const div = document.createElement('div');
-      div.className = `msg ${isSelf ? 'self' : 'peer'}`;
-
-      const meta = document.createElement('div');
-      meta.className = 'msg-meta';
-      const nameSpan = document.createElement('span');
-      nameSpan.textContent = senderName;
-      const timeSpan = document.createElement('span');
-      timeSpan.textContent = formatTime();
-      meta.append(nameSpan, timeSpan);
-
-      const body = document.createElement('div');
-      body.textContent = text;
-
-      div.append(meta, body);
-      chatMessages.appendChild(div);
-      chatMessages.scrollTop = chatMessages.scrollHeight;
-    }
-
-    // Empfangene oder gesendete Datei / Bild im Chat anzeigen
-    function addFileMessage(senderName, blobOrArrayBuffer, metaData, isSelf = false) {
-      const { name, type } = metaData || {};
-      const blob = blobOrArrayBuffer instanceof Blob
-        ? blobOrArrayBuffer
-        : new Blob([blobOrArrayBuffer], { type: type || 'application/octet-stream' });
+    function addFile(sender, data, meta = {}, isSelf = false) {
+      const blob = data instanceof Blob
+        ? data
+        : new Blob([data], { type: meta.type || 'application/octet-stream' });
       const url = URL.createObjectURL(blob);
 
       const div = document.createElement('div');
       div.className = `msg ${isSelf ? 'self' : 'peer'}`;
 
-      const meta = document.createElement('div');
-      meta.className = 'msg-meta';
-      const nameSpan = document.createElement('span');
-      nameSpan.textContent = senderName;
-      const timeSpan = document.createElement('span');
-      timeSpan.textContent = formatTime();
-      meta.append(nameSpan, timeSpan);
+      const metaEl = document.createElement('div');
+      metaEl.className = 'msg-meta';
+      metaEl.textContent = sender;
+      div.appendChild(metaEl);
 
-      const container = document.createElement('div');
-      container.className = 'msg-file';
-
-      // Wenn es ein Bild ist, direkt als Vorschau anzeigen
-      if (type && type.startsWith('image/')) {
+      if ((meta.type || '').startsWith('image/')) {
         const img = document.createElement('img');
         img.src = url;
-        img.alt = name || 'Bild';
-        container.appendChild(img);
+        img.alt = meta.name || 'Bild';
+        div.appendChild(img);
       }
 
       const link = document.createElement('a');
       link.href = url;
-      link.download = name || 'datei';
-      link.className = 'file-link';
-      link.textContent = `📥 ${name || 'Datei'} (${(blob.size / 1024).toFixed(1)} KB)`;
-      container.appendChild(link);
+      link.download = meta.name || 'datei';
+      link.textContent = `📥 ${meta.name || 'Datei'} (${(blob.size / 1024).toFixed(1)} KB)`;
+      div.appendChild(link);
 
-      div.append(meta, container);
-      chatMessages.appendChild(div);
-      chatMessages.scrollTop = chatMessages.scrollHeight;
+      messagesEl.appendChild(div);
+      messagesEl.scrollTop = messagesEl.scrollHeight;
     }
 
-    // Raum beitreten
-    joinForm.addEventListener('submit', (e) => {
-      e.preventDefault();
-      clearJoinError();
+    function renderPeers() {
+      peerList.innerHTML = '';
 
-      const roomName = roomInput.value.trim();
-      const nick = nickInput.value.trim();
+      const selfItem = document.createElement('li');
+      selfItem.className = 'peer';
+      selfItem.innerHTML = `<div><strong>Du</strong></div><div class="peer-id">${selfId}</div>`;
+      peerList.appendChild(selfItem);
 
-      if (!roomName || !nick) {
-        showJoinError('Bitte gib sowohl einen Raum-Namen als auch einen Nickname ein.');
-        return;
+      for (const id of peers) {
+        const li = document.createElement('li');
+        li.className = 'peer';
+        li.innerHTML = `<div><strong>Peer</strong></div><div class="peer-id">${id}</div>`;
+        peerList.appendChild(li);
       }
 
-      myNickname = nick;
-      joinBtn.disabled = true;
-      setStatus('connecting', 'Verbinde...');
+      peerCount.textContent = String(1 + peers.size);
+    }
+
+    function connect() {
+      if (room) {
+        try { room.leave(); } catch {}
+        room = null;
+      }
+      peers.clear();
+      renderPeers();
+      setStatus('warn', 'Verbinde...');
+      addLog('sys', `Verbinde mit festem Raum "${ROOM_NAME}"...`);
 
       try {
-        // WebRTC-Raum via Trystero erstellen/beitreten
-        // appId trennt deine App auf dem öffentlichen MQTT-Broker von anderen Apps
-        room = joinRoom(
-          { appId: 'p2p-mesh-singlefile-demo-v1' },
-          roomName
-        );
+        // WebRTC-Mesh-Raum über Trystero MQTT öffnen
+        room = joinRoom({ appId: APP_ID }, ROOM_NAME);
 
-        // Drei benannte DataChannel-Actions anlegen (max. 12 Zeichen pro Action-Name)
+        // DataChannel-Actions für Chat und Dateiübertragung
         const [txChat, rxChat] = room.makeAction('chat');
-        const [txProfile, rxProfile] = room.makeAction('profile');
         const [txFile, rxFile] = room.makeAction('file');
-
         sendChat = txChat;
-        sendProfile = txProfile;
         sendFile = txFile;
 
-        // UI auf Raum-Ansicht umschalten
-        joinView.style.display = 'none';
-        roomView.style.display = 'flex';
-        activeRoomLabel.textContent = `Raum: ${roomName}`;
-        chatMessages.innerHTML = '';
-        connectedPeers.clear();
-        renderPeers();
-
-        setStatus('connected', `Im Raum: ${roomName}`);
-        addSystemMessage(`Du bist dem Raum "${roomName}" beigetreten. Warte auf weitere Peers...`);
-
-        // Wenn ein neuer Peer per WebRTC verbunden ist
         room.onPeerJoin((peerId) => {
-          if (!connectedPeers.has(peerId)) {
-            connectedPeers.set(peerId, `Peer ${peerId.slice(0, 6)}`);
-          }
+          peers.add(peerId);
           renderPeers();
-          addSystemMessage(`Neues Gerät verbunden (${peerId.slice(0, 8)}...)`);
-
-          // Eigenen Nickname direkt gezielt an den neuen Peer senden
-          sendProfile({ nickname: myNickname }, peerId);
+          setStatus('ok', `Verbunden (${1 + peers.size} Geräte)`);
+          addLog('sys', `Peer verbunden: ${peerId.slice(0, 8)}...`);
         });
 
-        // Wenn ein Peer die Verbindung trennt
         room.onPeerLeave((peerId) => {
-          const name = connectedPeers.get(peerId) || `Peer ${peerId.slice(0, 6)}`;
-          connectedPeers.delete(peerId);
+          peers.delete(peerId);
           renderPeers();
-          addSystemMessage(`${name} hat den Raum verlassen.`);
+          setStatus(peers.size ? 'ok' : 'warn', peers.size ? `Verbunden (${1 + peers.size} Geräte)` : 'Warte auf Peers...');
+          addLog('sys', `Peer getrennt: ${peerId.slice(0, 8)}...`);
         });
 
-        // Empfang von Nicknames / Profilinfos
-        rxProfile((data, peerId) => {
-          if (data && data.nickname) {
-            const previous = connectedPeers.get(peerId);
-            connectedPeers.set(peerId, data.nickname);
-            renderPeers();
-            if (!previous || previous.startsWith('Peer ')) {
-              addSystemMessage(`${data.nickname} ist jetzt im Chat.`);
-            }
-          }
-        });
-
-        // Empfang von Chat-Nachrichten
         rxChat((data, peerId) => {
-          const sender = connectedPeers.get(peerId) || data.sender || `Peer ${peerId.slice(0, 6)}`;
-          addChatMessage(sender, data.text, false);
+          addLog('peer', `Peer ${peerId.slice(0, 6)}`, data?.text ?? String(data));
         });
 
-        // Empfang von Dateien / Bildern über den WebRTC DataChannel
-        rxFile((data, peerId, metadata) => {
-          const sender = connectedPeers.get(peerId) || metadata?.sender || `Peer ${peerId.slice(0, 6)}`;
-          addFileMessage(sender, data, metadata, false);
+        rxFile((data, peerId, meta) => {
+          addFile(`Peer ${peerId.slice(0, 6)}`, data, meta, false);
         });
 
+        setStatus('warn', 'Warte auf Peers...');
       } catch (err) {
-        console.error('Fehler beim Beitreten:', err);
-        setStatus('error', 'Verbindungsfehler');
-        showJoinError(`Konnte dem Raum nicht beitreten: ${err.message}`);
-        joinBtn.disabled = false;
+        setStatus('err', 'Fehler');
+        addLog('err', `Verbindungsfehler: ${err?.message || err}`);
       }
-    });
+    }
 
-    // Chat-Nachricht an alle verbundenen Peers senden
-    chatForm.addEventListener('submit', (e) => {
-      e.preventDefault();
+    function sendText() {
       const text = msgInput.value.trim();
       if (!text || !sendChat) return;
+      sendChat({ text });
+      addLog('self', 'Du', text);
+      msgInput.value = '';
+    }
 
-      try {
-        sendChat({ text, sender: myNickname });
-        addChatMessage(`${myNickname} (Du)`, text, true);
-        msgInput.value = '';
-      } catch (err) {
-        console.error('Senden fehlgeschlagen:', err);
-        addSystemMessage(`Fehler beim Senden: ${err.message}`);
-      }
+    sendBtn.addEventListener('click', sendText);
+    msgInput.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') sendText();
     });
 
-    // Dateiauswahl öffnen
-    fileBtn.addEventListener('click', () => {
-      fileInput.click();
-    });
-
-    // Ausgewählte Datei oder Bild über WebRTC DataChannel an alle Peers senden
+    fileBtn.addEventListener('click', () => fileInput.click());
     fileInput.addEventListener('change', async () => {
       const file = fileInput.files?.[0];
       if (!file || !sendFile) return;
-
-      // Einfaches Sicherheitslimit (10 MB) für den Browser-DataChannel
-      const maxSize = 10 * 1024 * 1024;
-      if (file.size > maxSize) {
-        addSystemMessage(`Datei zu groß (max. 10 MB): ${file.name}`);
+      if (file.size > 10 * 1024 * 1024) {
+        addLog('err', 'Datei zu groß (max. 10 MB).');
         fileInput.value = '';
         return;
       }
-
-      try {
-        const buffer = await file.arrayBuffer();
-        const metadata = {
-          name: file.name,
-          type: file.type || 'application/octet-stream',
-          size: file.size,
-          sender: myNickname
-        };
-
-        // Trystero splittet größere ArrayBuffer automatisch in WebRTC-Chunks
-        await sendFile(buffer, null, metadata);
-        addFileMessage(`${myNickname} (Du)`, file, metadata, true);
-      } catch (err) {
-        console.error('Datei-Senden fehlgeschlagen:', err);
-        addSystemMessage(`Fehler beim Senden der Datei: ${err.message}`);
-      } finally {
-        fileInput.value = '';
-      }
+      const buf = await file.arrayBuffer();
+      const meta = { name: file.name, type: file.type || 'application/octet-stream' };
+      await sendFile(buf, null, meta);
+      addFile('Du', file, meta, true);
+      fileInput.value = '';
     });
 
-    // Raum verlassen
-    leaveBtn.addEventListener('click', () => {
-      if (room) {
-        room.leave();
-        room = null;
-      }
-      connectedPeers.clear();
-      sendChat = null;
-      sendProfile = null;
-      sendFile = null;
+    reconnectBtn.addEventListener('click', connect);
 
-      roomView.style.display = 'none';
-      joinView.style.display = 'block';
-      joinBtn.disabled = false;
-      setStatus('', 'Nicht verbunden');
+    window.addEventListener('error', (e) => {
+      setStatus('err', 'JS-Fehler');
+      addLog('err', `Skriptfehler: ${e.message}`);
     });
+    window.addEventListener('unhandledrejection', (e) => {
+      setStatus('err', 'Promise-Fehler');
+      addLog('err', `Async-Fehler: ${e.reason?.message || e.reason}`);
+    });
+
+    connect();
   </script>
 </body>
 </html>
-
