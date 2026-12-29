@@ -255,9 +255,7 @@
   </main>
 
   <script type="module">
-    // Fester Raum ohne Formular -> kein Reload-Bug beim Verbinden.
-    // Trystero MQTT baut automatisch ein WebRTC-Mesh (jeder mit jedem) auf.
-    import { joinRoom, selfId } from 'https://esm.sh/trystero/mqtt';
+    import { joinRoom } from 'https://esm.sh/@trystero-p2p/mqtt@0.27.0';
 
     const APP_ID = 'freefryyt-test2peertopeer-v1';
     const ROOM_NAME = 'global-mesh-room';
@@ -276,6 +274,7 @@
     let room = null;
     let sendChat = null;
     let sendFile = null;
+    let selfPeerId = '';
     const peers = new Set();
 
     function setStatus(type, text) {
@@ -336,79 +335,129 @@
 
       const selfItem = document.createElement('li');
       selfItem.className = 'peer';
-      selfItem.innerHTML = `<div><strong>Du</strong></div><div class="peer-id">${selfId}</div>`;
+      const selfName = document.createElement('div');
+      const selfIdEl = document.createElement('div');
+      selfName.innerHTML = '<strong>Du</strong>';
+      selfIdEl.className = 'peer-id';
+      selfIdEl.textContent = selfPeerId || 'Verbindungsaufbau...';
+      selfItem.append(selfName, selfIdEl);
       peerList.appendChild(selfItem);
 
       for (const id of peers) {
         const li = document.createElement('li');
         li.className = 'peer';
-        li.innerHTML = `<div><strong>Peer</strong></div><div class="peer-id">${id}</div>`;
+        const name = document.createElement('div');
+        const idEl = document.createElement('div');
+        name.innerHTML = '<strong>Peer</strong>';
+        idEl.className = 'peer-id';
+        idEl.textContent = id;
+        li.append(name, idEl);
         peerList.appendChild(li);
       }
 
       peerCount.textContent = String(1 + peers.size);
     }
 
-    function connect() {
-      if (room) {
-        try { room.leave(); } catch {}
-        room = null;
-      }
-      peers.clear();
-      renderPeers();
-      setStatus('warn', 'Verbinde...');
-      addLog('sys', `Verbinde mit festem Raum "${ROOM_NAME}"...`);
-
+    async function connect() {
+      if (reconnectBtn.disabled) return;
+      reconnectBtn.disabled = true;
+      let previousRoom = room;
+      room = null;
+      sendChat = null;
+      sendFile = null;
+      selfPeerId = '';
       try {
-        // WebRTC-Mesh-Raum über Trystero MQTT öffnen
-        room = joinRoom({ appId: APP_ID }, ROOM_NAME);
+        if (previousRoom) {
+          await previousRoom.leave();
+          previousRoom = null;
+        }
+        peers.clear();
+        renderPeers();
+        setStatus('warn', 'Verbinde...');
+        addLog('sys', `Verbinde mit festem Raum "${ROOM_NAME}"...`);
 
-        // DataChannel-Actions für Chat und Dateiübertragung
-        const [txChat, rxChat] = room.makeAction('chat');
-        const [txFile, rxFile] = room.makeAction('file');
-        sendChat = txChat;
-        sendFile = txFile;
+        const activeRoom = joinRoom({ appId: APP_ID }, ROOM_NAME);
+        room = activeRoom;
+        const chat = activeRoom.makeAction('chat');
+        const file = activeRoom.makeAction('file');
+        sendChat = chat;
+        sendFile = file;
 
-        room.onPeerJoin((peerId) => {
+        activeRoom.onError((err) => {
+          if (room !== activeRoom) return;
+          const message = err.message || err.code || String(err);
+          if (err.code === 'peer-connect-failed') {
+            setStatus('err', 'WebRTC-Verbindung fehlgeschlagen');
+            addLog('err', `Peer-Verbindung fehlgeschlagen. Netzwerk/Firewall oder fehlender TURN-Relay: ${message}`);
+          } else {
+            setStatus('err', 'Signalisierungsfehler');
+            addLog('err', `Trystero (${err.code || 'Fehler'}): ${message}`);
+          }
+        });
+
+        activeRoom.onPeerJoin(({ peerId }) => {
+          if (room !== activeRoom) return;
           peers.add(peerId);
           renderPeers();
           setStatus('ok', `Verbunden (${1 + peers.size} Geräte)`);
           addLog('sys', `Peer verbunden: ${peerId.slice(0, 8)}...`);
-        });
+        }, { replay: true });
 
-        room.onPeerLeave((peerId) => {
+        activeRoom.onPeerLeave(({ peerId }) => {
+          if (room !== activeRoom) return;
           peers.delete(peerId);
           renderPeers();
           setStatus(peers.size ? 'ok' : 'warn', peers.size ? `Verbunden (${1 + peers.size} Geräte)` : 'Warte auf Peers...');
           addLog('sys', `Peer getrennt: ${peerId.slice(0, 8)}...`);
         });
 
-        rxChat((data, peerId) => {
+        chat.onMessage((data, { peerId }) => {
           addLog('peer', `Peer ${peerId.slice(0, 6)}`, data?.text ?? String(data));
         });
 
-        rxFile((data, peerId, meta) => {
-          addFile(`Peer ${peerId.slice(0, 6)}`, data, meta, false);
+        file.onMessage((data, { peerId, metadata }) => {
+          addFile(`Peer ${peerId.slice(0, 6)}`, data, metadata, false);
         });
 
-        setStatus('warn', 'Warte auf Peers...');
+        setStatus('warn', 'Suche Peers...');
+        const { peerId } = await activeRoom.getSelf();
+        if (room !== activeRoom) return;
+        selfPeerId = peerId;
+        renderPeers();
       } catch (err) {
+        const failedRoom = room || previousRoom;
+        room = null;
+        sendChat = null;
+        sendFile = null;
+        if (failedRoom) {
+          try {
+            await failedRoom.leave();
+          } catch (leaveError) {
+            addLog('err', `Verbindung konnte nicht sauber beendet werden: ${leaveError?.message || leaveError}`);
+          }
+        }
         setStatus('err', 'Fehler');
         addLog('err', `Verbindungsfehler: ${err?.message || err}`);
+      } finally {
+        reconnectBtn.disabled = false;
       }
     }
 
-    function sendText() {
+    async function sendText() {
       const text = msgInput.value.trim();
       if (!text || !sendChat) return;
-      sendChat({ text });
-      addLog('self', 'Du', text);
-      msgInput.value = '';
+      try {
+        await sendChat.send({ text });
+        addLog('self', 'Du', text);
+        msgInput.value = '';
+      } catch (err) {
+        addLog('err', `Nachricht konnte nicht gesendet werden: ${err?.message || err}`);
+      }
     }
 
-    sendBtn.addEventListener('click', sendText);
+    sendBtn.addEventListener('click', () => { void sendText(); });
     msgInput.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter') sendText();
+      if (e.key === 'Enter') void sendText();
     });
 
     fileBtn.addEventListener('click', () => fileInput.click());
@@ -420,11 +469,15 @@
         fileInput.value = '';
         return;
       }
-      const buf = await file.arrayBuffer();
       const meta = { name: file.name, type: file.type || 'application/octet-stream' };
-      await sendFile(buf, null, meta);
-      addFile('Du', file, meta, true);
-      fileInput.value = '';
+      try {
+        await sendFile.send(file, { metadata: meta });
+        addFile('Du', file, meta, true);
+      } catch (err) {
+        addLog('err', `Datei konnte nicht gesendet werden: ${err?.message || err}`);
+      } finally {
+        fileInput.value = '';
+      }
     });
 
     reconnectBtn.addEventListener('click', connect);
